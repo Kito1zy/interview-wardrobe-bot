@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview's Wardrobe Bot</title>
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #18BC9C;
+            --background: #F8F9FA;
+            --text: #333333;
+            --bot-bubble: #EAECEE;
+            --user-bubble: #2C3E50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 85vh;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--secondary);
+        }
+
+        .chat-header h1 {
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .chat-header p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background-color: var(--bot-bubble);
+            color: var(--text);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+        }
+
+        .user-message {
+            background-color: var(--user-bubble);
+            color: #ffffff;
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .chat-input-area {
+            padding: 16px;
+            background: #F0F2F4;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #CCD1D1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--secondary);
+        }
+
+        .send-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background-color: #14A085;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h1>INTERVIEW’S WARDROBE BOT</h1>
+        <p>Dress Sharp. Feel Confident. Nail the Interview.</p>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+        <!-- Messages will be generated dynamically here -->
+    </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="userInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+
+    let step = 0;
+    let userData = {
+        roleType: '',
+        format: '',
+        stylePreference: ''
+    };
+
+    window.onload = () => {
+        addBotMessage("Hello! Welcome to **Interview's Wardrobe Bot**. 👔👗\n\nMy job is to make sure you step into your interview looking sharp and feeling 100% confident. Let's build your perfect look!");
+        setTimeout(() => {
+            askRole();
+        }, 1000);
+    };
+
+    function addBotMessage(text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message bot-message';
+        msgDiv.innerHTML = text.replace(/\n/g, '<br>');
+        chatMessages.appendChild(msgDiv);
+        scrollToBottom();
+    }
+
+    function addUserMessage(text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message user-message';
+        msgDiv.innerText = text;
+        chatMessages.appendChild(msgDiv);
+        scrollToBottom();
+    }
+
+    function addOptions(optionsArray, callbackName) {
+        const container = document.createElement('div');
+        container.className = 'options-container';
+        optionsArray.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => window[callbackName](opt);
+            container.appendChild(btn);
+        });
+        chatMessages.appendChild(container);
+        scrollToBottom();
+    }
+
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function askRole() {
+        addBotMessage("First, what kind of role or industry are you interviewing for?");
+        addOptions(["Corporate (Finance, Law, Admin)", "Creative / Tech (Marketing, IT, Design)", "Internship / Entry-Level"], "handleRole");
+    }
+
+    function handleRole(choice) {
+        addUserMessage(choice);
+        userData.roleType = choice;
+        removeOptions();
+        
+        setTimeout(() => {
+            addBotMessage("Great. Will this interview be **In-Person** or **Virtual (Zoom/Teams)**?");
+            addOptions(["In-Person", "Virtual (Zoom/Teams)"], "handleFormat");
+        }, 800);
+    }
+
+    function handleFormat(choice) {
+        addUserMessage(choice);
+        userData.format = choice;
+        removeOptions();
+
+        setTimeout(() => {
+            addBotMessage("Got it. Which styling preference fits you best?");
+            addOptions(["Masculine / Suits / Trousers", "Feminine / Dresses / Blouses / Skirts"], "handleStyle");
+        }, 800);
+    }
+
+    function handleStyle(choice) {
+        addUserMessage(choice);
+        userData.stylePreference = choice;
+        removeOptions();
+
+        setTimeout(() => {
+            generateRecommendation();
+        }, 1000);
+    }
+
+    function generateRecommendation() {
+        let outfit = "";
+        let tip = "";
+        
+        if (userData.roleType.includes("Corporate")) {
+            if (userData.stylePreference.includes("Masculine")) {
+                outfit = "**The Power Suit:** A navy blue or dark grey charcoal suit, a crisp white button-down shirt, and a conservative tie. Real leather dress shoes (black or brown) to match your belt.";
+            } else {
+                outfit = "**Corporate Classic:** A tailored pantsuit or a structured knee-length dress with a matching blazer. Stick to neutral colors like navy, black, or deep grey, paired with closed-toe flats or modest heels.";
+            }
+            tip = "💡 **Confidence Booster:** Corporate interviews value attention to detail. Make sure everything is perfectly ironed, and iron out any loose threads.";
+        } 
+        else if (userData.roleType.includes("Creative")) {
+            if (userData.stylePreference.includes("Masculine")) {
+                outfit = "**Smart Casual Elegance:** Chinos or dark-wash jeans (no rips), paired with a sharp blazer over a button-down shirt or a high-quality knit polo. Loafers or clean, minimalist white sneakers.";
+            } else {
+                outfit = "**Polished Modern:** A stylish midi skirt or tailored trousers paired with a high-quality blouse or sweater. You can inject a subtle pop of color or a unique accessory to show your creative flair.";
+            }
+            tip = "💡 **Confidence Booster:** Creative roles like personality! Your outfit should look put-together but comfortable enough that your authentic self shines through.";
+        } 
+        else {
+            if (userData.stylePreference.includes("Masculine")) {
+                outfit = "**The Clean Slate:** Simple dark trousers or neat chinos, paired with a well-fitted long-sleeve ironed shirt (tucked in!). A belt is a must. Clean shoes.";
+            } else {
+                outfit = "**Fresh & Professional:** A neat blouse paired with smart trousers or an appropriate knee-length skirt. A cardigan or simple blazer completely elevates this look.";
+            }
+            tip = "💡 **Confidence Booster:** For internships, hiring managers love to see respect and enthusiasm. Wearing clean, ironed clothes shows you take the opportunity seriously, even on a budget!";
+        }
+
+        if (userData.format.includes("Virtual")) {
+            tip += "\n\n🖥️ **Virtual Tip:** Since they only see you from the waist up, focus heavily on good lighting facing you (not behind you), and ensure your camera is positioned at eye level so you aren't looking down at the screen.";
+        } else {
+            tip += "\n\n🚶‍♂️ **In-Person Tip:** Remember to check your shoes! People notice footwear when you walk into a room. Give them a quick wipe before you head inside.";
+        }
+
+        addBotMessage("✨ **Your Wardrobe Recommendation:** ✨\n\n" + outfit + "\n\n" + tip + "\n\nHow does this sound to you? Do you have these items in your wardrobe, or should we adjust something?");
+    }
+
+    function removeOptions() {
+        const containers = document.querySelectorAll('.options-container');
+        containers.forEach(c => c.remove());
+    }
+
+    function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        addUserMessage(text);
+        userInput.value = '';
+
+        setTimeout(() => {
+            addBotMessage("That sounds perfect. Remember, matching your outfit to the company's culture is step one. Step two is standing tall, keeping your shoulders back, and trusting your preparation. You've got this! 🚀\n\nWould you like to reset and try a different scenario?");
+            addOptions(["Yes, let's reset!", "No, I am ready!"], "handleReset");
+        }, 1000);
+    }
+
+    function handleReset(choice) {
+        addUserMessage(choice);
+        removeOptions();
+        if (choice.includes("Yes")) {
+            step = 0;
+            setTimeout(() => askRole(), 800);
+        } else {
+            setTimeout(() => addBotMessage("Awesome! Go catch that dream role! Feel free to come back whenever you have another interview. Best of luck! 🎉"), 800);
+        }
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+</script>
+
+</body>
+</html>
